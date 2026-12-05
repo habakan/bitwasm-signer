@@ -90,7 +90,7 @@ check-python: build/parser.wasm build/signer.wasm $(WAMR_BUILD)/libiwasm.$(WAMR_
 .PHONY: check-python
 
 # The seed and key layer against libwally-core, which Core has no RPC for (tools/check_against_wally.py).
-# libwally is an oracle here and never a dependency: it is asked the same questions, nothing links to it
+# libwally is an oracle here and never a dependency: it is asked the same questions, no shipped module links to it
 WALLY_PYTHON ?= python3
 WALLY_VENV := build/wally
 check-wally-diff: build/signer.wasm $(WAMR_BUILD)/libiwasm.$(WAMR_LIB_EXT)
@@ -326,6 +326,42 @@ check-rust-shape: build/parser-rs.wasm
 
 check-rust: check-rust-plan check-rust-suite check-rust-shape
 .PHONY: check-rust
+
+# --- the plan again, from libwally-core's PSBT parser: an implementation by other authors to compare against
+WALLY     := third_party/libwally-core
+WALLY_REV := d37ad98f717f61890c728c2f7f403577f1d53346
+WALLY_LIB := build/wally-lib
+
+wally-parser-deps:
+	mkdir -p third_party
+	git clone --filter=blob:none https://github.com/ElementsProject/libwally-core.git $(WALLY)
+	cd $(WALLY) && git checkout --detach $(WALLY_REV) && git submodule update --init --depth 1 src/secp256k1
+.PHONY: wally-parser-deps
+
+# Not -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY: without a link, the check finds memset_s, which wasi-libc lacks
+$(WALLY_LIB)/src/libwallycore.a:
+	cmake -S $(WALLY) -B $(WALLY_LIB) -DCMAKE_SYSTEM_NAME=WASI -DCMAKE_C_COMPILER=$(LLVM)/clang \
+	  -DCMAKE_C_COMPILER_TARGET=wasm32-wasip1 -DCMAKE_SYSROOT=$(WASI) -DCMAKE_BUILD_TYPE=MinSizeRel \
+	  -DCMAKE_EXE_LINKER_FLAGS="-L$(RTLIB) -lclang_rt.builtins" \
+	  -DCMAKE_C_FLAGS="-mcpu=lime1 -ffunction-sections -fdata-sections" \
+	  -DWALLYCORE_MINIMAL=ON -DWALLYCORE_BUILD_ELEMENTS=OFF -DSECP256K1_USE_EXTERNAL_DEFAULT_CALLBACKS=ON \
+	  -DWALLYCORE_HAVE_STACK_PROTECTOR=OFF
+	cmake --build $(WALLY_LIB) -j8
+
+# libwally allocates, so the heap is fixed instead: malloc fails rather than grow the memory
+build/parser-wally.wasm: parser/wally/parser.c parser/c/include/*.h $(WALLY_LIB)/src/libwallycore.a
+	$(LLVM)/clang --target=wasm32-wasip1 --sysroot=$(WASI) -nostartfiles -nodefaultlibs \
+	  -Oz -Wall -Wextra $(LIME_FLAGS) -Iparser/c/include -I$(WALLY)/include \
+	  -Wl,--no-entry -Wl,--gc-sections -Wl,--strip-all -Wl,-z,stack-size=65536 \
+	  -Wl,--initial-memory=1048576 -Wl,--no-growable-memory \
+	  -o $@ $< $(WALLY_LIB)/src/libwallycore.a $(WALLY_LIB)/src/secp256k1/lib/libsecp256k1.a \
+	  -lc $(RTLIB)/libclang_rt.builtins.a
+	@shasum -a 256 $@
+
+check-wally-plan: build/parser.wasm build/parser-wally.wasm
+	$(MAKE) -C parser build/vectors/own_p2wpkh_1in.psbt
+	node parser/tools/check_wally_plan.mjs build/parser.wasm build/parser-wally.wasm parser/build/vectors
+.PHONY: check-wally-plan
 
 # --- qr.wasm: QR codes from greyscale pixels, written from the spec in Rust ---
 #

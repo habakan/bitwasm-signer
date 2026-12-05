@@ -21,7 +21,7 @@ Hosts may rely on them; the list can also serve as a checklist for other modules
 | **The bytes rebuild to the same hash** | Building with the pinned toolchain gives the hashes in [checksums.txt](../checksums.txt), so the module a host loads can be tied back to this source | `make check-repro` |
 | **Independent hosts agree** | The signer's JavaScript, Kotlin and Swift libraries, written separately, must produce byte-identical output over the same input. CI runs JavaScript and Kotlin; the Swift host needs Swift 6.3 and is run on macOS | `make check-hosts-agree` |
 | **An outside oracle agrees** | The parser's answers are compared against Bitcoin Core rather than against a second implementation by the same author | `make check-core-diff` |
-| **A second oracle for the seed layer** | Core has no RPC for a mnemonic, a BIP32 serialization, a BIP85 child or a BIP137 signature, so that layer is compared against libwally-core, which nothing here links to | `make check-wally-diff` |
+| **A second oracle for the seed layer** | Core has no RPC for a mnemonic, a BIP32 serialization, a BIP85 child or a BIP137 signature, so that layer is compared against libwally-core, which no shipped module links to | `make check-wally-diff` |
 
 The first four properties can be checked directly from the `.wasm` file. The remaining five require
 building or running the repository checks.

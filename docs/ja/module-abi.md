@@ -19,7 +19,7 @@
 | **バイトが同じハッシュに再現する** | バージョンを固定したツールチェーンでビルドすると、[checksums.txt](../../checksums.txt) に記載したハッシュになります。ホストは読み込んだモジュールをこのソースに結び付けられます | `make check-repro` |
 | **独立したホストが一致する** | 別々に書いた signer の JavaScript、Kotlin、Swift ライブラリが、同じ入力に対してバイト単位で同じ出力を出すことを確認します。CI では JavaScript と Kotlin を実行します。Swift ホストは Swift 6.3 が必要なため macOS で実行します | `make check-hosts-agree` |
 | **外部のオラクルが一致する** | 解析器の結果を、同じ作者の第2実装ではなく Bitcoin Core と照合します | `make check-core-diff` |
-| **種と鍵の層には第2のオラクル** | ニーモニック・BIP32 の直列化・BIP85 の子・BIP137 の署名に Core の RPC は無いため、この層は libwally-core と照合します。リンクはしません | `make check-wally-diff` |
+| **種と鍵の層には第2のオラクル** | ニーモニック・BIP32 の直列化・BIP85 の子・BIP137 の署名に Core の RPC は無いため、この層は libwally-core と照合します。出荷するモジュールにはリンクしません | `make check-wally-diff` |
 
 最初の4項目は `.wasm` ファイルから直接確認できます。残りの5項目は、ビルドまたはリポジトリ内の検査が必要です。
 
