@@ -38,8 +38,8 @@ XCFramework も不要です。JavaScript のライブラリは素の `.mjs` で�
 JavaScript、Kotlin、Swift のホストライブラリは、モジュールが返すオフセットを範囲検査し、
 モジュールの SHA-256 を固定できます。signer のライブラリではハッシュの指定が必須で、異なるビルドは実行前に拒否します。
 
-利用しているのは、Android・iPhone・ブラウザ向けの署名アプリ [BitHanko](https://github.com/bitwasm-project/bit-hanko) と、
-Raspberry Pi Pico 2 のハードウェア署名器 [bitwasm-signer-pico](https://github.com/bitwasm-project/bitwasm-signer-pico) です。
+利用しているのは、Android・iPhone・ブラウザ向けの署名アプリ [BitHanko](https://github.com/habakan/bit-hanko) と、
+Raspberry Pi Pico 2 のハードウェア署名器 [bitwasm-signer-pico](https://github.com/habakan/bitwasm-signer-pico) です。
 
 設計理由は [docs/rationale.md](rationale.md)、リポジトリの構成は [ARCHITECTURE.md](ARCHITECTURE.md) にあります。
 
