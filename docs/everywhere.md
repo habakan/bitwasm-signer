@@ -25,7 +25,7 @@ whose behaviour could differ with where the module was put.
 
 Green on the figure means the module was run there and its output checked against the other
 platforms — not that the path looks like it should work. *The device* is the RP2350 hardware signer
-these modules were first written for: [bitwasm-signer-pico](https://github.com/bitwasm-project/bitwasm-signer-pico).
+these modules were first written for: [bitwasm-signer-pico](https://github.com/habakan/bitwasm-signer-pico).
 
 | | runtime | what runs as WebAssembly |
 |---|---|---|

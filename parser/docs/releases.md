@@ -10,23 +10,13 @@ sha256sum -c SHA256SUMS
 
 # 2. the file was built by this repository's release workflow, from this tag
 TAG=vX.Y.Z
-ID=https://github.com/bitwasm-project/bitwasm-signer/.github/workflows/release.yml@refs/tags/$TAG
-gh attestation verify parser.wasm --repo bitwasm-project/bitwasm-signer --cert-identity "$ID" --deny-self-hosted-runners
-gh attestation verify signer.wasm --repo bitwasm-project/bitwasm-signer --cert-identity "$ID" --deny-self-hosted-runners
+ID=https://github.com/habakan/bitwasm-signer/.github/workflows/release.yml@refs/tags/$TAG
+gh attestation verify parser.wasm --repo habakan/bitwasm-signer --cert-identity "$ID" --deny-self-hosted-runners
+gh attestation verify signer.wasm --repo habakan/bitwasm-signer --cert-identity "$ID" --deny-self-hosted-runners
 ```
 
 `--repo` alone accepts an attestation from any workflow in the repository, on any branch.
 `--cert-identity` narrows it to the release workflow run for the tag you downloaded.
-
-Releases up to v0.3.0 were built before this repository moved from `habakan` to `bitwasm-project`.
-Their attestations are stored under the old owner and name the old path, so check them like this:
-
-```sh
-TAG=v0.3.0
-ID=https://github.com/habakan/bitwasm-signer/.github/workflows/release.yml@refs/tags/$TAG
-gh attestation verify parser.wasm --owner habakan --cert-identity "$ID" --deny-self-hosted-runners
-gh attestation verify signer.wasm --owner habakan --cert-identity "$ID" --deny-self-hosted-runners
-```
 
 Releases are not signed with the maintainer's GPG key. Step 2 relies on GitHub's signing of the
 build, and the reproducible build below does not rely on anything but the source.

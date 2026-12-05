@@ -5,7 +5,7 @@
 **Please do not report security vulnerabilities through public GitHub issues.**
 
 Use GitHub's private vulnerability reporting on this repository
-([Security → Report a vulnerability](https://github.com/bitwasm-project/bitwasm-signer/security/advisories/new)).
+([Security → Report a vulnerability](https://github.com/habakan/bitwasm-signer/security/advisories/new)).
 
 The maintainer's public key, for encrypting a report: https://github.com/habakan.gpg
 
